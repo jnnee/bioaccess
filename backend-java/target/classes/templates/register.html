@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>用户注册 - BioAccess</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/register.css}" rel="stylesheet"/>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <div class="header-icon">👤</div>
+                <h1>用户<span>注册</span></h1>
+            </div>
+            <form id="f">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" name="username" required placeholder="请输入用户名"/>
+                </div>
+                <div class="form-group">
+                    <label><span class="file-icon">🎤</span>声纹音频 (.wav)</label>
+                    <input type="file" id="voice-input" name="voice" accept="audio/*" required/>
+                    <button type="button" class="btn-mic" id="mic">🎤 录音</button>
+                    <p class="file-hint">请上传清晰的语音文件，建议时长 3-10 秒，或使用录音功能实时录制</p>
+                </div>
+                <div class="form-group">
+                    <label><span class="file-icon">📷</span>人脸照片</label>
+                    <input type="file" id="face-input" name="face" accept="image/*" required/>
+                    <button type="button" class="btn-camera" id="face-camera-btn">📷 拍照</button>
+                    <p class="file-hint">请上传清晰的人脸照片，光照均匀，或使用拍照功能实时拍摄</p>
+                </div>
+                <button type="submit">提交注册</button>
+            </form>
+            <div id="out" class="output">
+                <div id="message" class="message"></div>
+                <pre id="json-output"></pre>
+            </div>
+            <a href="/" class="back-link">← 返回首页</a>
+        </div>
+    </div>
+
+    <!-- 摄像头拍照模态框 -->
+    <div id="camera-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" id="modal-close">&times;</span>
+            <h3>拍摄人脸照片</h3>
+            <video id="camera-video" autoplay playsinline></video>
+            <canvas id="camera-canvas" style="display:none;"></canvas>
+            <div class="modal-buttons">
+                <button type="button" id="capture-btn" class="btn-capture">拍照</button>
+                <button type="button" id="cancel-camera-btn" class="btn-cancel">取消</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // 摄像头拍照功能
+        const cameraBtn = document.getElementById('face-camera-btn');
+        const cameraModal = document.getElementById('camera-modal');
+        const video = document.getElementById('camera-video');
+        const canvas = document.getElementById('camera-canvas');
+        const captureBtn = document.getElementById('capture-btn');
+        const modalClose = document.getElementById('modal-close');
+        const cancelCameraBtn = document.getElementById('cancel-camera-btn');
+        const faceInput = document.getElementById('face-input');
+        let stream = null;
+
+        // 检查浏览器是否支持 getUserMedia
+        const supportsCamera = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+
+        if (supportsCamera) {
+            cameraBtn.style.display = 'inline-block';
+        } else {
+            cameraBtn.style.display = 'none';
+        }
+
+        // 打开摄像头模态框
+        cameraBtn.addEventListener('click', async () => {
+            if (!supportsCamera) {
+                alert('您的浏览器不支持摄像头功能，请使用文件上传');
+                return;
+            }
+            cameraModal.style.display = 'flex';
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } 
+                });
+                video.srcObject = stream;
+            } catch (err) {
+                console.error('摄像头访问失败:', err);
+                alert('无法访问摄像头: ' + err.message + '，请确保已授予摄像头权限');
+                cameraModal.style.display = 'none';
+            }
+        });
+
+        // 拍照
+        captureBtn.addEventListener('click', () => {
+            if (!stream) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+            canvas.toBlob((blob) => {
+                const file = new File([blob], 'camera_capture.jpg', { type: 'image/jpeg' });
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                faceInput.files = dt.files;
+                closeCamera();
+                // 触发 change 事件以更新 UI
+                faceInput.dispatchEvent(new Event('change'));
+            }, 'image/jpeg', 0.9);
+        });
+
+        // 关闭摄像头
+        function closeCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            cameraModal.style.display = 'none';
+        }
+
+        modalClose.addEventListener('click', closeCamera);
+        cancelCameraBtn.addEventListener('click', closeCamera);
+
+        // 点击模态框外部关闭
+        window.addEventListener('click', (e) => {
+            if (e.target === cameraModal) {
+                closeCamera();
+            }
+        });
+
+        // 录音功能（与 verify.html 一致）
+        document.getElementById('mic').onclick = async () => {
+            const btn = document.getElementById('mic');
+            if (!navigator.mediaDevices?.getUserMedia) {
+                alert('浏览器不支持 getUserMedia');
+                return;
+            }
+            btn.textContent = '录音中…';
+            const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const rec = new MediaRecorder(audioStream);
+            const chunks = [];
+            rec.ondataavailable = (e) => chunks.push(e.data);
+            rec.start();
+            await new Promise(r => setTimeout(r, 4000));
+            rec.stop();
+            await new Promise(r => rec.onstop = r);
+            audioStream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(chunks, { type: 'audio/webm' });
+            btn.textContent = '✓ 已录音';
+            const dt = new DataTransfer();
+            const f = new File([blob], 'live.webm', { type: 'audio/webm' });
+            dt.items.add(f);
+            document.getElementById('voice-input').files = dt.files;
+            setTimeout(() => btn.textContent = '🎤 录音', 2000);
+        };
+
+        document.getElementById('f').onsubmit = async (ev) => {
+            ev.preventDefault();
+            const fd = new FormData(ev.target);
+            const out = document.getElementById('out');
+            const messageEl = document.getElementById('message');
+            const jsonEl = document.getElementById('json-output');
+            out.classList.add('show');
+            messageEl.className = 'message';
+            messageEl.textContent = '提交中，请稍候…';
+            messageEl.style.background = '#fef3c7';
+            messageEl.style.color = '#92400e';
+            messageEl.style.borderLeft = '4px solid #f59e0b';
+            jsonEl.textContent = '';
+            try {
+                const r = await fetch('/api/enrollment', { method: 'POST', body: fd });
+                const j = await r.json();
+                
+                // 判断成功/失败
+                if (j.success) {
+                    // 成功
+                    const username = j.username || j.user?.username || '用户';
+                    messageEl.innerHTML = `✅ 注册成功！用户 "${username}" 已创建`;
+                    messageEl.style.background = '#d1fae5';
+                    messageEl.style.color = '#065f46';
+                    messageEl.style.borderLeft = '4px solid #10b981';
+                } else {
+                    // 失败
+                    const errorMsg = j.error || j.message || '未知错误';
+                    messageEl.innerHTML = `❌ 注册失败：${errorMsg}`;
+                    messageEl.style.background = '#fee2e2';
+                    messageEl.style.color = '#991b1b';
+                    messageEl.style.borderLeft = '4px solid #ef4444';
+                }
+                
+                // 保留 JSON 输出
+                jsonEl.textContent = JSON.stringify(j, null, 2);
+            } catch (e) {
+                // 网络错误
+                messageEl.innerHTML = '⚠️ 网络错误，请检查连接后重试';
+                messageEl.style.background = '#fef3c7';
+                messageEl.style.color = '#92400e';
+                messageEl.style.borderLeft = '4px solid #f59e0b';
+                jsonEl.textContent = '错误: ' + String(e);
+            }
+        };
+    </script>
+</body>
+</html>

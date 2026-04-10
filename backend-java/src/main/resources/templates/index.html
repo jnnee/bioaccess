@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>BioAccess - 生物识别管理系统</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/index.css}" rel="stylesheet"/>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <div class="logo">
+                <div class="logo-icon">🔐</div>
+                <h1>BioAccess</h1>
+            </div>
+            <p class="subtitle">Spring Boot 编排 + Python 推理服务<br>双模态生物识别认证平台</p>
+            <div class="menu">
+                <a href="/ui/register" class="menu-item">
+                    <div class="menu-icon">👤</div>
+                    <span>用户注册（上传声纹 + 人脸）</span>
+                </a>
+                <a href="/ui/verify" class="menu-item">
+                    <div class="menu-icon">✓</div>
+                    <span>实时核验（声纹 + 人脸）</span>
+                </a>
+                <a href="/ui/users" class="menu-item">
+                    <div class="menu-icon">📋</div>
+                    <span>用户列表 / 删除</span>
+                </a>
+            </div>
+            <div class="api-section">
+                <h3>REST API 端点</h3>
+                <code>/api/enrollment</code>
+                <code>/api/verify/biometric</code>
+                <code>/api/verify/video</code>
+                <code>/api/users</code>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

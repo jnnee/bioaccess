@@ -1,0 +1,5 @@
+# OpenSpec change metadata (spec-driven workflow)
+# Note: openspec CLI is not installed in this environment; artifacts were created manually.
+id: java-spring-boot-migration
+schema: spec-driven
+title: 迁移至 Java Spring Boot 前后端，保留 Python 识别模型

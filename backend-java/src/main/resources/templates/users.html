@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>用户管理 - BioAccess</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/users.css}" rel="stylesheet"/>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <div class="header-left">
+                    <div class="header-icon">📋</div>
+                    <h1>用户<span>管理</span></h1>
+                </div>
+                <button type="button" class="btn btn-primary" id="reload">🔄 刷新</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>用户名</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="tb"></tbody>
+            </table>
+            <p id="empty" class="empty-state" style="display:none">
+                <div class="empty-state-icon">👥</div>
+                暂无用户数据
+            </p>
+            <a href="/" class="back-link">← 返回首页</a>
+        </div>
+    </div>
+    <script>
+        async function load() {
+            const r = await fetch('/api/users');
+            const users = await r.json();
+            const tb = document.getElementById('tb');
+            const empty = document.getElementById('empty');
+            tb.innerHTML = '';
+            if (users.length === 0) {
+                empty.style.display = 'block';
+                return;
+            }
+            empty.style.display = 'none';
+            users.forEach(u => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><span class="user-id">${u.id}</span></td>
+                    <td><span class="user-name">${u.username}</span></td>
+                    <td></td>
+                `;
+                const b = document.createElement('button');
+                b.className = 'btn btn-danger';
+                b.textContent = '🗑 删除';
+                b.onclick = async () => {
+                    if (!confirm('确定要删除用户 ' + u.username + ' 吗？')) return;
+                    await fetch('/api/users/' + u.id, { method: 'DELETE' });
+                    load();
+                };
+                tr.children[2].appendChild(b);
+                tb.appendChild(tr);
+            });
+        }
+        document.getElementById('reload').onclick = load;
+        load();
+    </script>
+</body>
+</html>

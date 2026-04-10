@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: bioaccess-server
+  thymeleaf:
+    cache: false
+  datasource:
+    url: jdbc:mysql://localhost:3306/bioaccess?createDatabaseIfNotExist=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+inference:
+  base-url: http://localhost:8081
+  connect-timeout: 5s
+  read-timeout: 60s
+
+storage:
+  root: ${user.home}/bioaccess-storage
+
+bioaccess:
+  verification:
+    timeout-seconds: 20
+  match:
+    gallery-batch-size: 64
+  threshold:
+    voice-min-cosine: 0.18
+    face-min-cosine: 0.35
+
+logging:
+  level:
+    com.bioaccess: INFO
+
+server:
+  port: 8080

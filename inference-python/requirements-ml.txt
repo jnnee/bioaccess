@@ -1,0 +1,8 @@
+# Full embedding endpoints: install AFTER repo root `pip install -r requirements.txt` and a working PyTorch (CPU/CUDA).
+# Then from inference-python:
+#   pip install -r requirements.txt -r requirements-ml.txt
+
+-r requirements.txt
+
+opencv-python-headless>=4.8.0,<4.11
+soundfile>=0.12.1

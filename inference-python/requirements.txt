@@ -1,0 +1,6 @@
+# Minimal runtime for API + batch_score (numpy). Full torch models: install repo root requirements + set BIOACCESS_ROOT.
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.3
+httpx==0.28.1
+pytest==8.3.4
