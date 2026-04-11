@@ -1,5 +1,7 @@
 # BioAccess — Spring Boot 后端
 
+> 💡 **系统全局说明**：请优先参考整个系统根目录的 [主 README](../README.md) 了解完整的双服务架构（Java 负责业务流，Python 负责计算流）与端到端启动方式。
+
 - **Java 17+**（Spring Boot 3.2 必需）。不必单独去官网装 JDK：在 **IntelliJ IDEA** 中即可配置。
   - **File → Project Structure → Project**：Language level / SDK 选 **17**。
   - 若列表里没有 17：**Add SDK → Download JDK…**（或 **Add SDK → JDK…** 指向本机已有安装），选版本 **17**（或 21 LTS 也可）。
